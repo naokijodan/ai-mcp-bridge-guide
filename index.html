@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code × GPT × Gemini 連携ガイド - AI間コラボレーションの実現</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --bg: #0f172a;
+            --bg-card: #1e293b;
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --code-bg: #0d1117;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #6366f1, #10b981, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .ai-icons {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .ai-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .ai-icon.claude { background: linear-gradient(135deg, #d97706, #f59e0b); }
+        .ai-icon.gpt { background: linear-gradient(135deg, #059669, #10b981); }
+        .ai-icon.gemini { background: linear-gradient(135deg, #4f46e5, #6366f1); }
+
+        /* Navigation */
+        .toc {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 30px;
+            margin: 40px 0;
+            border: 1px solid var(--border);
+        }
+
+        .toc h2 {
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        .toc ol {
+            padding-left: 20px;
+        }
+
+        .toc li {
+            margin: 10px 0;
+        }
+
+        .toc a {
+            color: var(--text);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .toc a:hover {
+            color: var(--primary);
+        }
+
+        /* Sections */
+        section {
+            margin: 60px 0;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary);
+            color: var(--text);
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            margin: 30px 0 15px;
+            color: var(--secondary);
+        }
+
+        h4 {
+            font-size: 1.1rem;
+            margin: 20px 0 10px;
+            color: var(--accent);
+        }
+
+        p {
+            margin: 15px 0;
+            color: var(--text-muted);
+        }
+
+        /* Code blocks */
+        pre {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        code {
+            font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
+            font-size: 0.9rem;
+        }
+
+        pre code {
+            color: #e6edf3;
+        }
+
+        p code, li code {
+            background: var(--code-bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: var(--secondary);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+
+        .card.warning {
+            border-left: 4px solid var(--accent);
+        }
+
+        .card.info {
+            border-left: 4px solid var(--primary);
+        }
+
+        .card.success {
+            border-left: 4px solid var(--secondary);
+        }
+
+        .card-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Steps */
+        .step {
+            display: flex;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        /* Lists */
+        ul, ol {
+            margin: 15px 0;
+            padding-left: 25px;
+        }
+
+        li {
+            margin: 8px 0;
+            color: var(--text-muted);
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--bg-card);
+            color: var(--primary);
+        }
+
+        td {
+            color: var(--text-muted);
+        }
+
+        /* Architecture diagram */
+        .architecture {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .architecture-diagram {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .arch-box {
+            background: var(--code-bg);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 15px 25px;
+            text-align: center;
+        }
+
+        .arch-box.highlight {
+            border-color: var(--primary);
+        }
+
+        .arch-arrow {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+
+            .ai-icons {
+                gap: 20px;
+            }
+
+            .ai-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+
+            .step {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        /* Syntax highlighting */
+        .keyword { color: #ff7b72; }
+        .string { color: #a5d6ff; }
+        .comment { color: #8b949e; }
+        .function { color: #d2a8ff; }
+        .variable { color: #ffa657; }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <h1>Claude Code × GPT × Gemini<br>AI連携ガイド</h1>
+        <p>MCPサーバーを使って、Claude Codeから複数のAIと対話・議論できるシステムを構築する完全ガイド</p>
+        <div class="ai-icons">
+            <div class="ai-icon claude">C</div>
+            <div class="ai-icon gpt">G</div>
+            <div class="ai-icon gemini">G</div>
+        </div>
+    </header>
+
+    <div class="container">
+        <nav class="toc">
+            <h2>📋 目次</h2>
+            <ol>
+                <li><a href="#overview">このガイドでできること</a></li>
+                <li><a href="#architecture">システム構成</a></li>
+                <li><a href="#prerequisites">必要な準備</a></li>
+                <li><a href="#setup-codex">Codex CLI（GPT）のセットアップ</a></li>
+                <li><a href="#setup-gemini">Gemini CLIのセットアップ</a></li>
+                <li><a href="#mcp-servers">MCPサーバーの作成</a></li>
+                <li><a href="#register">Claude Codeへの登録</a></li>
+                <li><a href="#usage">使い方</a></li>
+                <li><a href="#troubleshooting">トラブルシューティング</a></li>
+            </ol>
+        </nav>
+
+        <section id="overview">
+            <h2>1. このガイドでできること</h2>
+            <p>このガイドを完了すると、以下のことができるようになります：</p>
+            <ul>
+                <li><strong>Claude Code内からGPT-5に質問</strong> - サブスクリプションを活用</li>
+                <li><strong>Claude Code内からGeminiに質問</strong> - Gemini Proサブスクを活用</li>
+                <li><strong>3つのAIで議論</strong> - Claude、GPT、Geminiが同じトピックについて意見交換</li>
+                <li><strong>ディベート形式の議論</strong> - 賛成/反対に分かれた議論</li>
+                <li><strong>複数AIによるコードレビュー</strong> - 異なる視点からのレビュー</li>
+            </ul>
+
+            <div class="card info">
+                <div class="card-title">💡 ポイント</div>
+                <p>APIキーではなく、既存のサブスクリプション（ChatGPT Plus、Gemini Pro）を活用するため、追加コストなしで利用できます。</p>
+            </div>
+        </section>
+
+        <section id="architecture">
+            <h2>2. システム構成</h2>
+
+            <div class="architecture">
+                <h3>全体アーキテクチャ</h3>
+                <div class="architecture-diagram">
+                    <div class="arch-box highlight">
+                        <strong>Claude Code</strong><br>
+                        <small>あなたのターミナル</small>
+                    </div>
+                    <div class="arch-arrow">→</div>
+                    <div class="arch-box">
+                        <strong>MCPサーバー</strong><br>
+                        <small>Node.js</small>
+                    </div>
+                    <div class="arch-arrow">→</div>
+                    <div class="arch-box">
+                        <strong>CLI Tools</strong><br>
+                        <small>Codex / Gemini</small>
+                    </div>
+                    <div class="arch-arrow">→</div>
+                    <div class="arch-box">
+                        <strong>AI APIs</strong><br>
+                        <small>GPT-5 / Gemini</small>
+                    </div>
+                </div>
+            </div>
+
+            <h3>MCPサーバー一覧</h3>
+            <table>
+                <tr>
+                    <th>サーバー名</th>
+                    <th>機能</th>
+                    <th>連携先</th>
+                </tr>
+                <tr>
+                    <td><code>openai-bridge</code></td>
+                    <td>GPT-5との対話</td>
+                    <td>Codex CLI → OpenAI</td>
+                </tr>
+                <tr>
+                    <td><code>gemini-bridge</code></td>
+                    <td>Geminiとの対話</td>
+                    <td>Gemini CLI → Google</td>
+                </tr>
+                <tr>
+                    <td><code>ai-discussion</code></td>
+                    <td>3者間議論</td>
+                    <td>両方のCLI</td>
+                </tr>
+            </table>
+        </section>
+
+        <section id="prerequisites">
+            <h2>3. 必要な準備</h2>
+
+            <h3>必須要件</h3>
+            <ul>
+                <li><strong>Claude Code</strong> がインストール済み</li>
+                <li><strong>Node.js</strong> v18以上</li>
+                <li><strong>ChatGPT Plus</strong> または <strong>ChatGPT Pro</strong> サブスクリプション</li>
+                <li><strong>Gemini Advanced</strong> サブスクリプション（オプション）</li>
+            </ul>
+
+            <h3>ディレクトリ構成</h3>
+            <pre><code>~/mcp-servers/
+├── openai-bridge/
+│   ├── index.js
+│   └── package.json
+├── gemini-bridge/
+│   ├── index.js
+│   └── package.json
+└── ai-discussion/
+    ├── index.js
+    └── package.json</code></pre>
+
+            <div class="card warning">
+                <div class="card-title">⚠️ 注意</div>
+                <p>macOSを前提に説明しています。Windows/Linuxの場合はパスを適宜読み替えてください。</p>
+            </div>
+        </section>
+
+        <section id="setup-codex">
+            <h2>4. Codex CLI（GPT）のセットアップ</h2>
+
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h4>Codex CLIのダウンロード</h4>
+                    <p>GitHubから最新版をダウンロードします。Homebrew版は古いため使用しません。</p>
+                    <pre><code><span class="comment"># M1/M2/M3 Mac の場合</span>
+cd /tmp
+curl -L -o codex.tar.gz https://github.com/openai/codex/releases/latest/download/codex-aarch64-apple-darwin.tar.gz
+tar xzf codex.tar.gz
+
+<span class="comment"># Intel Mac の場合</span>
+curl -L -o codex.tar.gz https://github.com/openai/codex/releases/latest/download/codex-x86_64-apple-darwin.tar.gz
+tar xzf codex.tar.gz</code></pre>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h4>インストール</h4>
+                    <pre><code>mkdir -p ~/bin
+cp /tmp/codex-*-apple-darwin ~/bin/codex
+chmod +x ~/bin/codex
+
+<span class="comment"># バージョン確認</span>
+~/bin/codex --version
+<span class="comment"># → codex-cli 0.77.0 など</span></code></pre>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h4>ログイン</h4>
+                    <pre><code>~/bin/codex auth login</code></pre>
+                    <p>ブラウザが開くので、ChatGPT Plusのアカウントでログインします。</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h4>動作確認</h4>
+                    <pre><code>echo 'こんにちは' | ~/bin/codex exec --skip-git-repo-check</code></pre>
+                    <p>GPT-5からの返答が表示されれば成功です。</p>
+                </div>
+            </div>
+
+            <div class="card warning">
+                <div class="card-title">⚠️ SSL証明書エラーが出た場合</div>
+                <pre><code><span class="comment"># Python証明書をインストール</span>
+/Applications/Python\ 3.*/Install\ Certificates.command</code></pre>
+            </div>
+        </section>
+
+        <section id="setup-gemini">
+            <h2>5. Gemini CLIのセットアップ</h2>
+
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h4>インストール</h4>
+                    <pre><code>npm install -g @anthropic-ai/gemini-cli</code></pre>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h4>ログイン</h4>
+                    <pre><code>gemini auth login</code></pre>
+                    <p>ブラウザでGoogleアカウントにログインします。</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h4>動作確認</h4>
+                    <pre><code>echo 'こんにちは' | gemini</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section id="mcp-servers">
+            <h2>6. MCPサーバーの作成</h2>
+
+            <h3>6.1 openai-bridge（GPT連携）</h3>
+
+            <h4>ディレクトリ作成</h4>
+            <pre><code>mkdir -p ~/mcp-servers/openai-bridge
+cd ~/mcp-servers/openai-bridge</code></pre>
+
+            <h4>package.json</h4>
+            <pre><code>{
+  "<span class="string">name</span>": "<span class="string">openai-bridge-mcp</span>",
+  "<span class="string">version</span>": "<span class="string">1.0.0</span>",
+  "<span class="string">type</span>": "<span class="string">module</span>",
+  "<span class="string">main</span>": "<span class="string">index.js</span>",
+  "<span class="string">dependencies</span>": {
+    "<span class="string">@modelcontextprotocol/sdk</span>": "<span class="string">^1.0.0</span>"
+  }
+}</code></pre>
+
+            <h4>index.js</h4>
+            <pre><code><span class="keyword">#!/usr/bin/env node</span>
+
+<span class="keyword">import</span> { Server } <span class="keyword">from</span> <span class="string">"@modelcontextprotocol/sdk/server/index.js"</span>;
+<span class="keyword">import</span> { StdioServerTransport } <span class="keyword">from</span> <span class="string">"@modelcontextprotocol/sdk/server/stdio.js"</span>;
+<span class="keyword">import</span> {
+  CallToolRequestSchema,
+  ListToolsRequestSchema,
+} <span class="keyword">from</span> <span class="string">"@modelcontextprotocol/sdk/types.js"</span>;
+<span class="keyword">import</span> { exec } <span class="keyword">from</span> <span class="string">"child_process"</span>;
+<span class="keyword">import</span> { promisify } <span class="keyword">from</span> <span class="string">"util"</span>;
+
+<span class="keyword">const</span> execAsync = <span class="function">promisify</span>(exec);
+<span class="comment">// ↓ あなたのCodexのパスに変更してください</span>
+<span class="keyword">const</span> CODEX_CLI = <span class="string">"/Users/YOUR_USERNAME/bin/codex"</span>;
+
+<span class="comment">// Codex CLIに質問</span>
+<span class="keyword">async function</span> <span class="function">askGPT</span>(prompt) {
+  <span class="keyword">const</span> escapedPrompt = prompt.<span class="function">replace</span>(/'/g, <span class="string">"'\\''"</span>);
+
+  <span class="keyword">try</span> {
+    <span class="keyword">const</span> { stdout } = <span class="keyword">await</span> <span class="function">execAsync</span>(
+      <span class="string">`echo '${escapedPrompt}' | ${CODEX_CLI} exec --skip-git-repo-check 2>/dev/null`</span>,
+      { timeout: 120000 }
+    );
+    <span class="comment">// ヘッダー情報を除去</span>
+    <span class="keyword">const</span> lines = stdout.<span class="function">split</span>(<span class="string">'\n'</span>);
+    <span class="keyword">let</span> startIndex = lines.<span class="function">findIndex</span>(line => line.<span class="function">includes</span>(<span class="string">'--------'</span>));
+    <span class="keyword">if</span> (startIndex >= 0) startIndex += 1;
+    <span class="keyword">else</span> startIndex = 0;
+    <span class="keyword">return</span> lines.<span class="function">slice</span>(startIndex).<span class="function">join</span>(<span class="string">'\n'</span>).<span class="function">trim</span>();
+  } <span class="keyword">catch</span> (error) {
+    <span class="keyword">throw new</span> Error(<span class="string">`Codex CLI error: ${error.message}`</span>);
+  }
+}
+
+<span class="keyword">const</span> server = <span class="keyword">new</span> <span class="function">Server</span>(
+  { name: <span class="string">"openai-bridge"</span>, version: <span class="string">"1.0.0"</span> },
+  { capabilities: { tools: {} } }
+);
+
+<span class="comment">// ツール一覧</span>
+server.<span class="function">setRequestHandler</span>(ListToolsRequestSchema, <span class="keyword">async</span> () => {
+  <span class="keyword">return</span> {
+    tools: [
+      {
+        name: <span class="string">"ask_gpt"</span>,
+        description: <span class="string">"GPT-5に質問を投げて回答を得る"</span>,
+        inputSchema: {
+          type: <span class="string">"object"</span>,
+          properties: {
+            message: { type: <span class="string">"string"</span>, description: <span class="string">"質問内容"</span> }
+          },
+          required: [<span class="string">"message"</span>]
+        }
+      }
+    ]
+  };
+});
+
+<span class="comment">// ツール実行</span>
+server.<span class="function">setRequestHandler</span>(CallToolRequestSchema, <span class="keyword">async</span> (request) => {
+  <span class="keyword">const</span> { name, arguments: args } = request.params;
+
+  <span class="keyword">if</span> (name === <span class="string">"ask_gpt"</span>) {
+    <span class="keyword">const</span> response = <span class="keyword">await</span> <span class="function">askGPT</span>(args.message);
+    <span class="keyword">return</span> { content: [{ type: <span class="string">"text"</span>, text: response }] };
+  }
+
+  <span class="keyword">throw new</span> Error(<span class="string">`Unknown tool: ${name}`</span>);
+});
+
+<span class="comment">// サーバー起動</span>
+<span class="keyword">const</span> transport = <span class="keyword">new</span> <span class="function">StdioServerTransport</span>();
+<span class="keyword">await</span> server.<span class="function">connect</span>(transport);</code></pre>
+
+            <h4>依存関係インストール</h4>
+            <pre><code>npm install</code></pre>
+
+            <h3>6.2 ai-discussion（3者議論）</h3>
+            <p>より複雑な3者議論サーバーのコードは、<a href="https://github.com/YOUR_USERNAME/ai-mcp-bridge-guide" target="_blank">GitHubリポジトリ</a>を参照してください。</p>
+        </section>
+
+        <section id="register">
+            <h2>7. Claude Codeへの登録</h2>
+
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h4>MCPサーバーを登録</h4>
+                    <pre><code><span class="comment"># openai-bridge を登録</span>
+claude mcp add openai-bridge \
+  --transport stdio \
+  --scope user \
+  -- node /Users/YOUR_USERNAME/mcp-servers/openai-bridge/index.js
+
+<span class="comment"># gemini-bridge を登録</span>
+claude mcp add gemini-bridge \
+  --transport stdio \
+  --scope user \
+  -- node /Users/YOUR_USERNAME/mcp-servers/gemini-bridge/index.js
+
+<span class="comment"># ai-discussion を登録</span>
+claude mcp add ai-discussion \
+  --transport stdio \
+  --scope user \
+  -- node /Users/YOUR_USERNAME/mcp-servers/ai-discussion/index.js</code></pre>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h4>Claude Codeを再起動</h4>
+                    <pre><code>claude</code></pre>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h4>登録確認</h4>
+                    <pre><code>/mcp</code></pre>
+                    <p>openai-bridge、gemini-bridge、ai-discussion が表示されれば成功です。</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="usage">
+            <h2>8. 使い方</h2>
+
+            <h3>GPTに質問</h3>
+            <pre><code>GPTに質問して：「Reactのstate管理のベストプラクティスは？」</code></pre>
+
+            <h3>Geminiに質問</h3>
+            <pre><code>Geminiに質問して：「TypeScriptの型システムの利点は？」</code></pre>
+
+            <h3>3者で議論</h3>
+            <pre><code>「AIの未来について」3者で議論して。
+私の意見は「AIは人間の能力を補完するツールとして発展すべき」</code></pre>
+
+            <h3>ディベート</h3>
+            <pre><code>「リモートワークは生産性を上げる」についてディベートして</code></pre>
+
+            <h3>全員の意見を比較</h3>
+            <pre><code>「最も将来性のあるプログラミング言語は？」についてGPTとGeminiの意見を聞いて</code></pre>
+
+            <div class="card success">
+                <div class="card-title">✅ ヒント</div>
+                <p>Claudeが自動的に適切なMCPツールを選択して呼び出します。自然な日本語で指示するだけでOKです。</p>
+            </div>
+        </section>
+
+        <section id="troubleshooting">
+            <h2>9. トラブルシューティング</h2>
+
+            <h3>「invalid type: map, expected a string」エラー</h3>
+            <div class="card">
+                <p><strong>原因</strong>: Codex CLIのバージョンが古い、または認証ファイルの形式が不正</p>
+                <p><strong>解決</strong>:</p>
+                <pre><code><span class="comment"># 認証ファイルを削除して再ログイン</span>
+rm ~/.codex/auth.json
+~/bin/codex auth login</code></pre>
+            </div>
+
+            <h3>「SSL: CERTIFICATE_VERIFY_FAILED」エラー</h3>
+            <div class="card">
+                <p><strong>原因</strong>: macOSでPython証明書が未設定</p>
+                <p><strong>解決</strong>:</p>
+                <pre><code>/Applications/Python\ 3.*/Install\ Certificates.command</code></pre>
+            </div>
+
+            <h3>MCPサーバーが表示されない</h3>
+            <div class="card">
+                <p><strong>原因</strong>: 登録が正しく行われていない</p>
+                <p><strong>解決</strong>:</p>
+                <pre><code><span class="comment"># 登録状況を確認</span>
+cat ~/.claude.json | jq '.mcpServers'
+
+<span class="comment"># 再登録</span>
+claude mcp remove openai-bridge
+claude mcp add openai-bridge --transport stdio --scope user -- node /path/to/index.js</code></pre>
+            </div>
+
+            <h3>Gemini APIクォータエラー</h3>
+            <div class="card">
+                <p><strong>原因</strong>: APIキーでは無料枠が制限されている</p>
+                <p><strong>解決</strong>: Gemini CLIでOAuth認証を使用（このガイドの方式）</p>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>Made with Claude Code × GPT × Gemini</p>
+        <p>© 2025 AI Collaboration Guide</p>
+    </footer>
+</body>
+</html>
